@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WiFi QR Code Generator — Share WiFi Without Typing Password</title>
+  <meta name="description" content="Generate a QR code for your WiFi instantly. Guests scan it and connect — no typing passwords. Free, offline, no signup." />
+  <meta property="og:title" content="WiFi QR Code Generator — Share WiFi Without Typing Password" />
+  <meta property="og:description" content="Generate a QR code for your WiFi instantly. Guests scan it and connect — no typing passwords. Free, offline, no signup." />
+  <meta name="theme-color" content="#0f0f0f" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f0f;
+      color: #e8e8e8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      margin-top: 0.5rem;
+      color: #888;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0f0f0f;
+      border: 1.5px solid #2e2e2e;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #6c63ff;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      cursor: pointer;
+    }
+
+    select option { background: #1a1a1a; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 3rem; }
+    .toggle-pw {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #666;
+      font-size: 1.1rem;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: #6c63ff; }
+
+    .btn-generate {
+      width: 100%;
+      background: #6c63ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 0.4rem;
+    }
+    .btn-generate:hover { background: #5a52e0; }
+    .btn-generate:active { transform: scale(0.98); }
+
+    .qr-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 440px;
+    }
+    .qr-section.visible { display: flex; }
+
+    .qr-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 4px #6c63ff33;
+    }
+
+    #qrcode canvas, #qrcode img {
+      display: block;
+      border-radius: 6px;
+    }
+
+    .qr-hint {
+      margin-top: 1rem;
+      color: #666;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .btn-download {
+      margin-top: 1.2rem;
+      background: transparent;
+      color: #6c63ff;
+      border: 1.5px solid #6c63ff;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 2rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-download:hover { background: #6c63ff; color: #fff; }
+
+    footer {
+      margin-top: 3rem;
+      color: #444;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WiFi QR Code Generator</h1>
+    <p class="subtitle">Share WiFi without typing the password</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="ssid">Network Name (SSID)</label>
+      <input type="text" id="ssid" placeholder="My Home WiFi" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <div class="field">
+      <label for="security">Security Type</label>
+      <select id="security">
+        <option value="WPA">WPA / WPA2 / WPA3</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">None (Open Network)</option>
+      </select>
+    </div>
+
+    <div class="field" id="pw-field">
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" placeholder="Enter WiFi password" autocomplete="off" />
+        <button class="toggle-pw" id="toggle-pw" aria-label="Toggle password visibility">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="btn-generate">Generate QR Code</button>
+  </div>
+
+  <div class="qr-section" id="qr-section">
+    <div class="qr-box">
+      <div id="qrcode"></div>
+    </div>
+    <p class="qr-hint">Point your phone camera at the QR code to connect</p>
+    <button class="btn-download" id="btn-download">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Download PNG
+    </button>
+  </div>
+
+  <footer>Free · No signup · Works offline · No data leaves your device</footer>
+
+  <script>
+    const ssidEl = document.getElementById('ssid');
+    const passwordEl = document.getElementById('password');
+    const securityEl = document.getElementById('security');
+    const btnGenerate = document.getElementById('btn-generate');
+    const btnDownload = document.getElementById('btn-download');
+    const qrSection = document.getElementById('qr-section');
+    const qrcodeEl = document.getElementById('qrcode');
+    const pwField = document.getElementById('pw-field');
+    const togglePw = document.getElementById('toggle-pw');
+
+    let qrInstance = null;
+
+    securityEl.addEventListener('change', () => {
+      pwField.style.display = securityEl.value === 'nopass' ? 'none' : '';
+    });
+
+    togglePw.addEventListener('click', () => {
+      const isPw = passwordEl.type === 'password';
+      passwordEl.type = isPw ? 'text' : 'password';
+      togglePw.textContent = isPw ? '🙈' : '👁';
+    });
+
+    function escapeWifi(str) {
+      return str.replace(/([\\";,:])/g, '\\$1');
+    }
+
+    function buildWifiString(ssid, password, security) {
+      if (security === 'nopass') {
+        return `WIFI:T:nopass;S:${escapeWifi(ssid)};;`;
+      }
+      return `WIFI:T:${security};S:${escapeWifi(ssid)};P:${escapeWifi(password)};;`;
+    }
+
+    btnGenerate.addEventListener('click', () => {
+      const ssid = ssidEl.value.trim();
+      const password = passwordEl.value;
+      const security = securityEl.value;
+
+      if (!ssid) {
+        ssidEl.focus();
+        ssidEl.style.borderColor = '#ff4d4d';
+        setTimeout(() => ssidEl.style.borderColor = '', 1500);
+        return;
+      }
+      if (security !== 'nopass' && !password) {
+        passwordEl.focus();
+        passwordEl.style.borderColor = '#ff4d4d';
+        setTimeout(() => passwordEl.style.borderColor = '', 1500);
+        return;
+      }
+
+      const wifiStr = buildWifiString(ssid, password, security);
+
+      qrcodeEl.innerHTML = '';
+      qrInstance = new QRCode(qrcodeEl, {
+        text: wifiStr,
+        width: 260,
+        height: 260,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      qrSection.classList.add('visible');
+      qrSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    btnDownload.addEventListener('click', () => {
+      const canvas = qrcodeEl.querySelector('canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      const ssid = ssidEl.value.trim() || 'wifi';
+      link.download = `wifi-qr-${ssid.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Generate on Enter key
+    [ssidEl, passwordEl].forEach(el => {
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') btnGenerate.click();
+      });
+    });
+  </script>
+</body>
+</html>
